@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>HoopSim - Basketball League Manager</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- TOP NAVBAR -->
+    <header class="navbar">
+        <div class="nav-brand">
+            <span class="logo-icon">🏀</span>
+            <span class="logo-text">HOOP<strong>SIM</strong></span>
+        </div>
+        <div class="nav-actions">
+            <div id="nav-team-badge" class="nav-team-pill" style="display:none;">
+                <span id="nav-team-name">Warriors</span>
+                <span id="nav-season-year" class="badge-season">S1</span>
+                <span id="nav-season-day" class="badge-day">Day 1</span>
+            </div>
+            <button id="btn-new-save" class="btn-primary">
+                <span class="btn-icon">🏠</span> Main Menu
+            </button>
+        </div>
+    </header>
+
+    <!-- SCREEN CONTAINER -->
+    <main class="main-container">
+        
+        <!-- SCREEN 1: WELCOME (SAVE SLOTS) -->
+        <section id="view-welcome" class="view-screen active">
+            <div style="display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: calc(100vh - 80px);">
+                <div class="empty-state" style="width: 100%; max-width: 500px; padding: 32px; background: var(--bg-card); border-radius: 12px; border: 1px solid var(--border-color); text-align: center;">
+                    <div class="empty-icon" style="font-size: 3.5rem; margin-bottom: 12px;">📂</div>
+                    <h2 id="welcome-title">Select Save File</h2>
+                    <p style="color: var(--text-secondary);">Choose an empty slot to start a new career, or load an existing franchise.</p>
+                    
+                    <div id="save-slots-container" style="display: flex; flex-direction: column; gap: 14px; margin-top: 24px;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN 2: TEAM SELECTION -->
+        <section id="view-team-select" class="view-screen">
+            <div class="screen-header">
+                <button id="btn-back-to-modes" class="btn-back">← Change Mode</button>
+                <div class="header-titles">
+                    <span id="selected-mode-badge" class="mode-badge">MODE: BASIC</span>
+                    <h2 id="team-select-title">Select Your Team</h2>
+                    <p id="team-select-desc" class="screen-desc">Click a team card to inspect its full roster and ratings.</p>
+                </div>
+            </div>
+
+            <div id="conference-filter-container" class="conference-filter">
+                <button class="filter-tab active" data-conf="ALL">All Teams</button>
+                <button class="filter-tab" data-conf="EAST">Eastern</button>
+                <button class="filter-tab" data-conf="WEST">Western</button>
+            </div>
+
+            <div id="team-grid" class="team-grid"></div>
+
+            <div id="roster-preview-drawer" class="roster-drawer">
+                <div class="roster-drawer-header">
+                    <div>
+                        <span class="sub-label">Roster Preview:</span>
+                        <h3 id="drawer-team-name">Warriors (82 OVR)</h3>
+                    </div>
+                    <button id="btn-close-drawer" class="btn-close">&times;</button>
+                </div>
+                
+                <div class="roster-table-container">
+                    <table class="roster-table">
+                        <thead><tr><th>POS</th><th>PLAYER</th><th>AGE</th><th>HEIGHT</th><th>WEIGHT</th><th>PLAYSTYLE</th><th>OVR</th></tr></thead>
+                        <tbody id="drawer-roster-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="selection-footer">
+                <div class="footer-team-info">
+                    <span class="info-label">Selected Team:</span>
+                    <strong id="selected-team-name">Click any team to inspect roster</strong>
+                </div>
+                <button id="btn-confirm-team" class="btn-success" disabled>Select & Start Save File →</button>
+            </div>
+        </section>
+
+        <!-- SCREEN 3: DRAFT SETUP -->
+        <section id="view-draft-setup" class="view-screen">
+            <div class="screen-header">
+                <button id="btn-back-to-team" class="btn-back">← Change Team</button>
+                <div class="header-titles"><span class="mode-badge">FANTASY DRAFT</span><h2>Draft Order Setup</h2></div>
+            </div>
+            <div class="draft-setup-card">
+                <div class="draft-team-preview"><span>Your Team:</span><h3 id="draft-my-team-name">Warriors</h3></div>
+                <div class="draft-order-options">
+                    <h4>Select Round 1 Pick Position:</h4>
+                    <div class="order-action-bar"><button id="btn-random-order" class="btn-secondary">🎲 Random Pick</button></div>
+                    <div id="pick-slots-grid" class="pick-slots-grid"></div>
+                </div>
+                <div class="serpentine-preview">
+                    <h4>Serpentine Pick Order Simulation:</h4>
+                    <div class="serpentine-rounds">
+                        <div class="round-item"><span class="round-num">Round 1:</span><span id="preview-r1" class="round-pick">Pick #-</span></div>
+                        <div class="round-item"><span class="round-num">Round 2:</span><span id="preview-r2" class="round-pick">Pick #-</span></div>
+                        <div class="round-item"><span class="round-num">Round 3:</span><span id="preview-r3" class="round-pick">Pick #-</span></div>
+                        <div class="round-item"><span class="round-num">Round 4:</span><span id="preview-r4" class="round-pick">Pick #-</span></div>
+                    </div>
+                </div>
+                <button id="btn-start-draft-sim" class="btn-success btn-large btn-block" disabled>Launch Fantasy Draft 🏀</button>
+            </div>
+        </section>
+
+        <!-- SCREEN 4: IN-GAME DASHBOARD -->
+        <section id="view-dashboard" class="view-screen">
+            <div class="dashboard-layout">
+                
+                <aside class="dashboard-sidebar">
+                    <div class="nav-category">
+                        <span class="category-title">TEAM</span>
+                        <ul class="nav-menu-list">
+                            <li class="nav-menu-item active" data-tab="home"><span class="menu-icon">🏠</span> Home</li>
+                            <li class="nav-menu-item" data-tab="team"><span class="menu-icon">🛡️</span> Team</li>
+                            <li class="nav-menu-item" data-tab="finances"><span class="menu-icon">💰</span> Finances</li>
+                            <li class="nav-menu-item" data-tab="standings"><span class="menu-icon">📊</span> Standing</li>
+                            <li class="nav-menu-item" data-tab="calendar"><span class="menu-icon">📅</span> Calendar</li>
+                        </ul>
+                    </div>
+
+                    <div class="nav-category">
+                        <span class="category-title">LIST</span>
+                        <ul class="nav-menu-list">
+                            <li class="nav-menu-item" data-tab="players"><span class="menu-icon">👥</span> Player</li>
+                            <li class="nav-menu-item" data-tab="trade" id="menu-trade"><span class="menu-icon" id="icon-trade">🔄</span> <span id="label-trade">Trade</span></li>
+                            <li class="nav-menu-item item-renewal" data-tab="renewal" id="menu-renewal" style="display: none;"><span class="menu-icon">📑</span> Renewal</li>
+                            <li class="nav-menu-item" data-tab="free-agent"><span class="menu-icon">📝</span> Free Agent</li>
+                            <li class="nav-menu-item" data-tab="draft" id="menu-draft"><span class="menu-icon">🎓</span> Draft</li>
+                        </ul>
+                    </div>
+
+                    <div class="nav-category">
+                        <span class="category-title">OTHER</span>
+                        <ul class="nav-menu-list">
+                            <li class="nav-menu-item" data-tab="save-game" id="menu-save"><span class="menu-icon">💾</span> Save Game</li>
+                            <li class="nav-menu-item" data-tab="edit-name"><span class="menu-icon">✏️</span> Edit Name</li>
+                            <li class="nav-menu-item item-exit" data-tab="exit"><span class="menu-icon">🚪</span> Exit</li>
+                        </ul>
+                    </div>
+                </aside>
+
+                <div class="dashboard-content">
+                    
+                    <!-- TAB 1: HOME -->
+                    <div id="tab-content-home" class="tab-pane active">
+                        <div class="home-summary-header">
+                            <div class="team-hero-info">
+                                <span id="home-team-market" class="badge-market">BIG MARKET</span>
+                                <h2 id="home-team-name">Warriors</h2>
+                                <span id="home-team-meta" class="text-secondary">Western Conference</span>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-quick-stats">
+                            <div class="quick-stat-box"><span class="stat-label">Season Record</span><strong id="stat-record">0 - 0</strong></div>
+                            <div class="quick-stat-box"><span class="stat-label">Season Phase</span><strong id="stat-season-phase" class="text-orange">Regular Season</strong></div>
+                            <div class="quick-stat-box"><span class="stat-label">Team Overall</span><strong id="stat-team-ovr" class="text-orange">80 OVR</strong></div>
+                            <div class="quick-stat-box"><span class="stat-label">Next Match</span><strong id="stat-next-match" class="text-green">vs LAL (Day 2)</strong></div>
+                        </div>
+
+                        <div class="news-feed-wrapper">
+                            <div class="news-feed-header">
+                                <h3>📰 Latest News & Game Results</h3>
+                                <span class="text-muted" style="font-size: 0.75rem;">Click card to expand, click again for Box Score</span>
+                            </div>
+                            <div class="news-feed-list" id="news-feed-list"></div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: TEAM -->
+                    <div id="tab-content-team" class="tab-pane">
+                        <div class="team-instruction-hint">💡 <em>Tip: Use <strong>[-] / [+]</strong> to set minutes. <strong>Tap ℹ️</strong> to inspect player.</em></div>
+                        <div class="team-management-grid">
+                            <div class="lineup-column">
+                                <div class="lineup-group">
+                                    <div class="group-title-bar"><span class="group-badge">STARTING 5</span><span class="text-muted" style="font-size:0.75rem;">Requires Stamina &ge; 20</span></div>
+                                    <div class="slots-container" id="starters-slots-container"></div>
+                                </div>
+                                <div class="lineup-group" style="margin-top: 18px;">
+                                    <div class="group-title-bar"><span class="group-badge badge-bench">BENCH ROTATION</span><span class="text-muted" style="font-size:0.75rem;">Second Unit</span></div>
+                                    <div class="slots-container" id="bench-slots-container"></div>
+                                </div>
+                                <div class="lineup-group" style="margin-top: 18px;">
+                                    <div class="group-title-bar"><span class="group-badge badge-reserves">RESERVES / INACTIVE</span><span class="text-muted" style="font-size:0.75rem;" id="reserves-count-label">5 Depth Players</span></div>
+                                    <div class="reserves-list" id="reserves-container"></div>
+                                </div>
+                            </div>
+                            <div class="tactics-column">
+                                <div class="tactic-card">
+                                    <div class="tactic-card-header"><span class="tactic-icon">⚡</span><div><h4>Quick Lineup</h4><span class="text-muted" style="font-size:0.75rem;">Manage slots instantly</span></div></div>
+                                    <div class="lineup-action-buttons"><button id="btn-recom-team" class="btn-primary btn-block-sm">🪄 Recommended Team</button><button id="btn-empty-team" class="btn-secondary btn-block-sm btn-danger-text">🗑️ Empty Team</button></div>
+                                </div>
+                                <div class="tactic-card">
+                                    <div class="tactic-card-header"><span class="tactic-icon">⭐</span><div><h4>Star Power</h4><span class="text-muted" style="font-size:0.75rem;">2 Designated Franchise Stars</span></div></div>
+                                    <div class="star-previews-row" id="star-previews-container"></div>
+                                    <button id="btn-open-star-modal" class="btn-secondary btn-block-sm">Manage Star Power →</button>
+                                </div>
+                                <div class="tactic-card">
+                                    <div class="tactic-card-header"><span class="tactic-icon">🎯</span><div><h4>Team Gameplan</h4><span class="text-muted" style="font-size:0.75rem;">Mid-Season Objective</span></div></div>
+                                    <div class="strategy-picker-group">
+                                        <select id="select-team-gameplan" class="strategy-dropdown">
+                                            <option value="Contender">Ring Contender (OVR +2, Perf +10%)</option>
+                                            <option value="Normal" selected>Normal (OVR +0, Perf +0%)</option>
+                                            <option value="Rebuilding">Rebuilding (OVR -3, Perf -10%)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="tactic-card">
+                                    <div class="tactic-card-header"><span class="tactic-icon">📋</span><div><h4>GamePlay Strategy</h4><span class="text-muted" style="font-size:0.75rem;">Court Scheme & Spacing</span></div></div>
+                                    <div class="strategy-picker-group"><label>Offense Scheme:</label><select id="select-offense-scheme" class="strategy-dropdown"><option value="Deep">Deep (Paint Dominant)</option><option value="Deep to Mid">Deep to Mid</option><option value="Mid">Mid (Midrange Focus)</option><option value="Mid to Out" selected>Mid to Out (Balanced Pace)</option><option value="Out">Out (Perimeter / 3PT Heavy)</option></select></div>
+                                    <div class="strategy-picker-group" style="margin-top: 10px;"><label>Defense Scheme:</label><select id="select-defense-scheme" class="strategy-dropdown"><option value="Deep">Deep (Paint Protect)</option><option value="Deep to Mid" selected>Deep to Mid</option><option value="Mid">Mid (Balanced)</option><option value="Mid to Out">Mid to Out</option><option value="Out">Out (Switch / Perimeter)</option></select></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: FINANCES -->
+                    <div id="tab-content-finances" class="tab-pane">
+                        <div class="finance-header-bar">
+                            <div><h3>Team Salary & Contract Ledger</h3></div>
+                            <div class="finance-cap-summary"><span>Salary Cap: <strong id="fin-cap-display" class="text-orange">$150.0M</strong></span><span id="fin-cap-space-display" class="badge-cap-safe">+$12.5M Under Cap</span></div>
+                        </div>
+                        <div class="roster-table-container">
+                            <table class="finance-table">
+                                <thead><tr class="header-row"><th class="col-ovr">OVR</th><th class="col-player">PLAYER</th><th class="col-age">AGE</th><th class="col-sal">YEAR 1</th><th class="col-sal">YEAR 2</th><th class="col-sal">YEAR 3</th><th class="col-sal">YEAR 4</th><th class="col-sal">YEAR 5</th><th>ACT</th></tr><tr id="finance-team-total-row" class="team-totals-row"></tr></thead>
+                                <tbody id="finance-roster-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- TAB 4: STANDINGS -->
+                    <div id="tab-content-standings" class="tab-pane">
+                        <div class="finance-header-bar"><div><h3>League Standings</h3></div></div>
+                        <div style="display: flex; gap: 20px; flex-wrap: wrap; margin-top: 16px;">
+                            <div style="flex: 1; min-width: 300px; background: var(--bg-card); border-radius: 8px; border: 1px solid var(--border-color); padding: 16px;">
+                                <h4 style="margin-bottom: 12px; color: #3b82f6;">🔵 EASTERN CONFERENCE</h4>
+                                <table class="finance-table" style="width: 100%;"><thead><tr class="header-row"><th>#</th><th style="text-align: left;">TEAM</th><th>W</th><th>L</th><th>PCT</th><th>GB</th></tr></thead><tbody id="standings-east-body"></tbody></table>
+                            </div>
+                            <div style="flex: 1; min-width: 300px; background: var(--bg-card); border-radius: 8px; border: 1px solid var(--border-color); padding: 16px;">
+                                <h4 style="margin-bottom: 12px; color: #ef4444;">🔴 WESTERN CONFERENCE</h4>
+                                <table class="finance-table" style="width: 100%;"><thead><tr class="header-row"><th>#</th><th style="text-align: left;">TEAM</th><th>W</th><th>L</th><th>PCT</th><th>GB</th></tr></thead><tbody id="standings-west-body"></tbody></table>
+                            </div>
+                        </div>
+                        
+                        <!-- PLAYOFF BRACKET -->
+                        <div id="playoff-bracket-section" style="margin-top: 32px; display: none;">
+                            <div class="finance-header-bar" style="margin-bottom: 16px;">
+                                <div><h3>🏆 NBA Playoff Bracket</h3></div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; gap: 10px; overflow-x: auto; padding-bottom: 20px;">
+                                <div id="bracket-east-r1" class="bracket-col"></div><div id="bracket-east-r2" class="bracket-col"></div><div id="bracket-east-r3" class="bracket-col"></div><div id="bracket-nba-finals" class="bracket-col bracket-center"></div><div id="bracket-west-r3" class="bracket-col"></div><div id="bracket-west-r2" class="bracket-col"></div><div id="bracket-west-r1" class="bracket-col"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 5: PLAYERS DATABASE -->
+                    <div id="tab-content-players" class="tab-pane">
+                        <div class="finance-header-bar" style="margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;">
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <select id="player-list-exp-filter" class="strategy-dropdown" style="width: auto; min-width: 130px; border-color: var(--accent-green);">
+                                    <option value="ALL" selected>Filter: All</option>
+                                    <option value="Rookie">Filter: Rookie</option>
+                                    <option value="Sophomore">Filter: Soph</option>
+                                    <option value="Normal">Filter: Veteran</option>
+                                </select>
+                                <select id="player-list-view-select" class="strategy-dropdown" style="width: auto; min-width: 140px; border-color: var(--accent-orange);"><option value="ratings" selected>View: Player Ratings</option><option value="stats">View: Season Statistics</option></select>
+                                <select id="player-list-sort-select" class="strategy-dropdown" style="width: auto; min-width: 160px; border-color: var(--accent-blue);"><option value="ovr" selected>Sort by: Overall</option><option value="off">Sort by: Off. Rating</option><option value="def">Sort by: Def. Rating</option></select>
+                            </div>
+                        </div>
+                        <div class="roster-table-container"><table class="finance-table" style="width: 100%;"><thead id="player-list-thead"></thead><tbody id="player-list-tbody"></tbody></table></div>
+                    </div>
+
+                    <!-- TAB 6: CALENDAR -->
+                    <div id="tab-content-calendar" class="tab-pane">
+                        <div class="finance-header-bar" style="margin-bottom: 16px;">
+                            <div><h3>Team Calendar</h3><p class="text-secondary" style="font-size: 0.85rem;">Season schedule & results. <strong>Use long click to play until that day.</strong></p></div>
+                        </div>
+                        <div id="calendar-grid" class="calendar-grid"></div>
+                    </div>
+
+                    <!-- TAB 7: FREE AGENTS -->
+                    <div id="tab-content-free-agent" class="tab-pane"></div>
+
+                    <!-- TAB 8: DRAFT -->
+                    <div id="tab-content-draft" class="tab-pane"></div>
+
+                    <!-- TAB 9: RENEWAL (NEW) -->
+                    <div id="tab-content-renewal" class="tab-pane"></div>
+
+                    <!-- TAB 10: GENERIC -->
+                    <div id="tab-content-generic" class="tab-pane">
+                        <div class="home-summary-header"><h2 id="generic-tab-title">MANAGEMENT</h2></div>
+                    </div>
+
+                </div> <!-- Tutup dashboard-content -->
+            </div> <!-- Tutup dashboard-layout -->
+
+            <!-- FLOATING PLAY BUTTON -->
+            <div class="fab-container" id="main-fab-container" style="display:none;">
+                <div id="fab-sim-menu" class="fab-sim-menu"></div>
+                <button id="fab-play-btn" class="fab-play-btn" aria-label="Simulate"><span class="fab-icon">▶</span></button>
+            </div>
+        </section>
+    </main>
+
+    <!-- SEMUA MODALS POPUP -->
+    <!-- MATCH BOX SCORE DETAIL -->
+    <div id="modal-match-boxscore" class="modal-overlay">
+        <div class="modal-card modal-card-boxscore">
+            <div class="boxscore-modal-header" id="boxscore-modal-header-title"><h3>DAY 1</h3></div>
+            <div class="boxscore-scroll-body">
+                <div class="boxscore-table-wrap"><table class="boxscore-quarter-table"><thead><tr><th>TEAM</th><th>1ST</th><th>2ND</th><th>3RD</th><th>4TH</th><th>TOTAL</th></tr></thead><tbody id="boxscore-quarters-body"></tbody></table></div>
+                <div class="team-boxscore-section"><div class="team-boxscore-title" id="boxscore-home-title">HOME</div><div class="roster-table-container"><table class="boxscore-player-table"><thead><tr><th>PLAYER</th><th>MIN</th><th>FOU</th><th>PTS</th><th>REB</th><th>AST</th><th>BLK</th><th>STL</th><th>PER</th></tr></thead><tbody id="boxscore-home-players-body"></tbody></table></div></div>
+                <div class="team-boxscore-section" style="margin-top: 16px;"><div class="team-boxscore-title" id="boxscore-away-title">AWAY</div><div class="roster-table-container"><table class="boxscore-player-table"><thead><tr><th>PLAYER</th><th>MIN</th><th>FOU</th><th>PTS</th><th>REB</th><th>AST</th><th>BLK</th><th>STL</th><th>PER</th></tr></thead><tbody id="boxscore-away-players-body"></tbody></table></div></div>
+            </div>
+            <div class="boxscore-modal-footer"><button id="btn-close-boxscore" class="btn-secondary btn-block-sm" style="width: 100px; margin-left: auto;">CLOSE</button></div>
+        </div>
+    </div>
+
+    <!-- PLAYER DETAIL -->
+    <div id="modal-player-detail" class="modal-overlay">
+        <div class="modal-card modal-card-player">
+            <div class="player-inspect-header"><h3 id="modal-p-title">PLAYER NAME</h3></div>
+            <div class="player-inspect-tabs"><button class="p-tab-btn active" id="tab-btn-p-info">PLAYER</button><button class="p-tab-btn" id="tab-btn-p-stats">STATISTICS</button></div>
+            
+            <div id="p-view-info" class="p-view-section active">
+                <div id="modal-p-injury-banner" class="modal-injury-banner" style="display: none;"><span id="modal-p-injury-text">🏥</span></div>
+                <div class="player-meta-strip">
+                    <div class="meta-ovr-circle"><span id="modal-p-ovr">86</span></div>
+                    <div class="meta-item"><span class="meta-lbl">POS. 1</span><strong id="modal-p-pos1">PG</strong></div>
+                    <div class="meta-item"><span class="meta-lbl">POS. 2</span><strong id="modal-p-pos2">SG</strong></div>
+                    <div class="meta-item"><span class="meta-lbl">HEIGHT</span><strong id="modal-p-height">6'6"</strong></div>
+                    <div class="meta-item"><span class="meta-lbl">WEIGHT</span><strong id="modal-p-weight">215 lbs</strong></div>
+                    <div class="meta-item"><span class="meta-lbl">DURABILITY</span><strong id="modal-p-durability">85</strong></div>
+                    <div class="meta-item"><span class="meta-lbl">STAMINA</span><strong id="modal-p-stamina" class="text-orange">100%</strong></div>
+                    <div class="meta-item"><span class="meta-lbl">AGE</span><strong id="modal-p-age">28</strong></div>
+                    <div class="meta-item"><span class="meta-lbl">SALARY</span><strong id="modal-p-salary">21.7M $</strong></div>
+                    <div class="meta-item"><span class="meta-lbl">STYLE</span><strong id="modal-p-style" style="color: var(--accent-orange);">Balanced</strong></div>
+                </div>
+                <div class="player-attr-grid">
+                    <div class="attr-box"><span class="attr-lbl">INT SHOOT</span><strong id="modal-p-inside">68</strong></div>
+                    <div class="attr-box"><span class="attr-lbl">EXT SHOOT</span><strong id="modal-p-outside">91</strong></div>
+                    <div class="attr-box"><span class="attr-lbl">FREE SHOOT</span><strong id="modal-p-ft">79</strong></div>
+                    <div class="attr-box"><span class="attr-lbl">PASS</span><strong id="modal-p-pass">82</strong></div>
+                    <div class="attr-box attr-box-highlight"><span class="attr-lbl">ATT. RATING</span><strong id="modal-p-att-rating">99</strong></div>
+                    <div class="attr-box"><span class="attr-lbl">PHYSIQUE</span><strong id="modal-p-physique">91</strong></div>
+                    <div class="attr-box"><span class="attr-lbl">BLOCK</span><strong id="modal-p-block">57</strong></div>
+                    <div class="attr-box"><span class="attr-lbl">REBOUND</span><strong id="modal-p-rebound">78</strong></div>
+                    <div class="attr-box"><span class="attr-lbl">STEAL</span><strong id="modal-p-steal">67</strong></div>
+                    <div class="attr-box attr-box-highlight"><span class="attr-lbl">DEF. RATING</span><strong id="modal-p-def-rating">73</strong></div>
+                </div>
+                <div class="rating-evolution-card">
+                    <div class="evolution-header-row"><span class="evolution-title">RATING EVOLUTION</span><span class="evolution-potential-badge" id="modal-p-potential-badge">MAX POTENTIAL: 99 ⭐</span></div>
+                    <div class="evolution-chart-container" id="evolution-chart-container"></div>
+                </div>
+            </div>
+
+            <div id="p-view-stats" class="p-view-section">
+                <div class="stats-top-grid">
+                    <div class="stats-top-grid-row six-cols"><div class="stat-cell"><span class="attr-lbl">PTS</span><strong id="modal-s-pts">0.0</strong></div><div class="stat-cell"><span class="attr-lbl">REB</span><strong id="modal-s-reb">0.0</strong></div><div class="stat-cell"><span class="attr-lbl">ASI</span><strong id="modal-s-ast">0.0</strong></div><div class="stat-cell"><span class="attr-lbl">BLK</span><strong id="modal-s-blk">0.0</strong></div><div class="stat-cell"><span class="attr-lbl">STL</span><strong id="modal-s-stl">0.0</strong></div><div class="stat-cell"><span class="attr-lbl">PER</span><strong id="modal-s-per">0.0</strong></div></div>
+                    <div class="stats-top-grid-row five-cols"><div class="stat-cell"><span class="attr-lbl">2PT</span><strong id="modal-s-2pt">0.0%</strong></div><div class="stat-cell"><span class="attr-lbl">3PT</span><strong id="modal-s-3pt">0.0%</strong></div><div class="stat-cell"><span class="attr-lbl">1PT</span><strong id="modal-s-1pt">0.0%</strong></div><div class="stat-cell"><span class="attr-lbl">MIN</span><strong id="modal-s-min">0.0</strong></div><div class="stat-cell"><span class="attr-lbl">GP</span><strong id="modal-s-gp">0</strong></div></div>
+                </div>
+                <div class="stats-history-container"><table class="stats-history-table"><thead><tr><th>NAME</th><th>YEAR</th><th>GP</th><th>MIN</th><th>PTS</th><th>REB</th><th>ASI</th><th>BLK</th><th>STL</th><th>PER</th></tr></thead><tbody id="modal-s-history-body"></tbody></table></div>
+            </div>
+
+            <div class="player-modal-actions"><button id="btn-player-action-remove" class="p-action-btn btn-danger">REMOVE</button><button id="btn-player-action-swap" class="p-action-btn btn-info">SWAP POS</button><button id="btn-player-action-cancel" class="p-action-btn btn-muted">CANCEL</button></div>
+        </div>
+    </div>
+
+    <!-- OTHER SMALL MODALS -->
+    <div id="modal-position-picker" class="modal-overlay"><div class="modal-card modal-card-sm"><div class="modal-header"><div><h3 id="pos-picker-player-name">Change Position</h3></div><button id="btn-close-pos-picker" class="btn-close">&times;</button></div><div class="position-select-grid" id="position-select-grid"></div></div></div>
+    <div id="modal-star-power" class="modal-overlay"><div class="modal-card modal-card-sm"><div class="modal-header"><div><h3>⭐ Star Power</h3></div><button id="btn-close-star-modal" class="btn-close">&times;</button></div><div class="star-picker-list" id="star-picker-list"></div><button id="btn-save-stars" class="btn-primary btn-block" style="margin-top: 16px;">Save Star Power</button></div></div>
+    <div id="modal-draft-picks" class="modal-overlay"><div class="modal-card modal-card-sm"><div class="modal-header"><div><h3>🎟️ Draft Picks</h3></div><button id="btn-close-draft-picks-modal" class="btn-close">&times;</button></div><div class="draft-picks-list" id="draft-picks-list"></div></div></div>
+    <div id="modal-slot-picker" class="modal-overlay"><div class="modal-card modal-card-sm"><div class="modal-header"><div><h3 id="slot-picker-title">Assign Slot</h3></div><button id="btn-close-slot-picker" class="btn-close">&times;</button></div><div class="slot-candidates-list" id="slot-candidates-list"></div></div></div>
+    <div id="modal-mode-select" class="modal-overlay"><div class="modal-card"><div class="modal-header"><div><h3>Select Game Mode</h3></div><button id="btn-close-modal" class="btn-close">&times;</button></div><div class="mode-grid"><div class="mode-card" data-mode="Basic"><div class="mode-card-header"><div class="mode-icon">⚡</div><span class="mode-tag">Standard</span></div><h4>Basic</h4><p>Pick any franchise.</p></div><div class="mode-card" data-mode="Draft"><div class="mode-card-header"><div class="mode-icon">📋</div><span class="mode-tag tag-blue">Serpentine</span></div><h4>Draft</h4><p>Pick an empty franchise.</p></div><div class="mode-card disabled" data-mode="Custom Player"><div class="mode-card-header"><div class="mode-icon">👤</div><span class="mode-tag tag-yellow">Coming Soon</span></div><h4>Custom Player</h4><p>Create your own superstar.</p></div><div class="mode-card" data-mode="Manager"><div class="mode-card-header"><div class="mode-icon">💼</div><span class="mode-tag tag-purple">Job Offers</span></div><h4>Manager</h4><p>Receive job offers.</p></div></div></div></div>
+
+    <script src="engine.js"></script>
+    <script src="ui.js"></script>
+</body>
+</html>
